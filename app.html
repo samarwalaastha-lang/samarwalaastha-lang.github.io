@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dojo Reflex Challenge | Aastha Samarwal</title>
+<style>
+  :root { --pink: #d63384; --deep: #a61e63; --ink: #4a1030; --soft: #fff0f6; --line: #f3b6d0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--soft); color: var(--ink); font-family: "Trebuchet MS", Arial, sans-serif; text-align: center; }
+  nav { background: var(--pink); padding: 12px; }
+  nav a { color: #fff; margin: 0 12px; font-weight: bold; text-decoration: none; }
+  h1 { color: var(--deep); margin: 28px 0 4px; font-size: 2.2em; }
+  .sub { color: #8c4a6e; margin: 0 0 20px; }
+  #dojo {
+    position: relative; width: min(92vw, 760px); height: 380px; margin: 0 auto;
+    background: #fff; border: 3px solid var(--line); border-radius: 20px; overflow: hidden;
+    user-select: none; cursor: pointer;
+  }
+  #msg { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; font-size: 1.4em; }
+  #msg small { font-size: .65em; color: #8c4a6e; margin-top: 10px; }
+  #target {
+    position: absolute; width: 96px; height: 96px; border-radius: 50%; display: none;
+    background: radial-gradient(circle, #fff 0 18%, var(--pink) 19% 40%, #fff 41% 58%, var(--deep) 59%);
+    box-shadow: 0 6px 18px rgba(214,51,132,.45); animation: pop .12s ease-out;
+  }
+  @keyframes pop { from { transform: scale(.4); } to { transform: scale(1); } }
+  .bar { display: flex; justify-content: center; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+  .pill { background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: bold; }
+  button { background: var(--pink); color: #fff; border: 0; border-radius: 999px; padding: 12px 28px; font-size: 1.05em; font-weight: bold; cursor: pointer; }
+  button:hover { background: var(--deep); }
+  #belt { width: 260px; height: 30px; border-radius: 6px; margin: 14px auto 0; border: 2px solid #0002; display: none; }
+  .rules { max-width: 640px; margin: 22px auto 40px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px 24px; }
+  .rules h2 { color: var(--deep); margin-top: 4px; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="scratch.html">Back to my karate page</a>
+  <a href="index.html">Home</a>
+</nav>
+
+<h1>Dojo Reflex Challenge</h1>
+<p class="sub">Strike the target as fast as you can. Five rounds. Earn your belt.</p>
+
+<div class="bar">
+  <span class="pill">Round: <span id="round">0</span>/5</span>
+  <span class="pill">Last: <span id="last">-</span></span>
+  <span class="pill">Best ever: <span id="best">-</span></span>
+</div>
+
+<div id="dojo" aria-live="polite">
+  <div id="msg">Press <b>Start</b> to bow in.<small>Tip: you can also press the spacebar to strike.</small></div>
+  <div id="target" aria-label="target"></div>
+</div>
+
+<div class="bar">
+  <button id="start">Start</button>
+</div>
+<div id="belt"></div>
+
+<div class="rules">
+  <h2>How to play</h2>
+  <ol>
+    <li>Click <b>Start</b> and wait. Don't move too early.</li>
+    <li>When the pink target appears, click it (or press space) right away.</li>
+    <li>Strike too early and it's a foul: that round counts as 1000 ms.</li>
+    <li>After 5 rounds your average speed earns a belt, from White all the way to Black.</li>
+  </ol>
+</div>
+
+<script>
+const BELTS = [
+  { max: 250, name: "Black belt", color: "#1d1d1f", note: "Sensei-level reflexes!" },
+  { max: 300, name: "Brown belt", color: "#7a4a24", note: "Almost a master." },
+  { max: 350, name: "Purple belt", color: "#7b3fa0", note: "Sharp and focused." },
+  { max: 400, name: "Green belt", color: "#2e8b57", note: "Solid speed." },
+  { max: 480, name: "Orange belt", color: "#f28c28", note: "Keep training!" },
+  { max: 600, name: "Yellow belt", color: "#f2d024", note: "A good start." },
+  { max: Infinity, name: "White belt", color: "#ffffff", note: "Every master was once a beginner." }
+];
+const dojo = document.getElementById("dojo"), msg = document.getElementById("msg"),
+      target = document.getElementById("target"), startBtn = document.getElementById("start"),
+      roundEl = document.getElementById("round"), lastEl = document.getElementById("last"),
+      bestEl = document.getElementById("best"), beltEl = document.getElementById("belt");
+
+let state = "idle", round = 0, times = [], timer = null, shownAt = 0;
+
+function loadBest() { try { return Number(localStorage.getItem("dojoBest")) || null; } catch (e) { return null; } }
+function saveBest(v) { try { localStorage.setItem("dojoBest", v); } catch (e) {} }
+let best = loadBest();
+if (best) bestEl.textContent = best + " ms";
+
+function say(html) { msg.innerHTML = html; msg.style.display = "flex"; }
+
+function startGame() {
+  round = 0; times = []; beltEl.style.display = "none";
+  startBtn.textContent = "Restart";
+  nextRound();
+}
+
+function nextRound() {
+  clearTimeout(timer);
+  if (round >= 5) return finish();
+  round++; roundEl.textContent = round;
+  state = "waiting"; target.style.display = "none";
+  say("Ready... <small>wait for the target</small>");
+  timer = setTimeout(showTarget, 1200 + Math.random() * 2300);
+}
+
+function showTarget() {
+  state = "go"; msg.style.display = "none";
+  const w = dojo.clientWidth - 110, h = dojo.clientHeight - 110;
+  target.style.left = (8 + Math.random() * w) + "px";
+  target.style.top = (8 + Math.random() * h) + "px";
+  target.style.display = "block";
+  shownAt = performance.now();
+}
+
+function strike(onTarget) {
+  if (state === "waiting") {
+    clearTimeout(timer);
+    times.push(1000); lastEl.textContent = "foul!";
+    state = "pause"; say("Too early! Foul. <small>1000 ms penalty</small>");
+    timer = setTimeout(nextRound, 1100);
+  } else if (state === "go" && onTarget) {
+    const t = Math.round(performance.now() - shownAt);
+    times.push(t); lastEl.textContent = t + " ms";
+    state = "pause"; target.style.display = "none";
+    say(t < 300 ? "HAI! " + t + " ms" : t + " ms");
+    timer = setTimeout(nextRound, 800);
+  }
+}
+
+function finish() {
+  state = "done";
+  const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+  const belt = BELTS.find(b => avg <= b.max);
+  if (!best || avg < best) { best = avg; saveBest(avg); bestEl.textContent = avg + " ms"; }
+  say(`Average: <b>${avg} ms</b><br>You earned a <b>${belt.name}</b>!<small>${belt.note} Press Restart to train again.</small>`);
+  beltEl.style.background = belt.color; beltEl.style.display = "block";
+}
+
+startBtn.addEventListener("click", startGame);
+target.addEventListener("mousedown", e => { e.stopPropagation(); strike(true); });
+target.addEventListener("touchstart", e => { e.preventDefault(); e.stopPropagation(); strike(true); }, { passive: false });
+dojo.addEventListener("mousedown", () => strike(false));
+document.addEventListener("keydown", e => {
+  if (e.code !== "Space") return;
+  e.preventDefault();
+  if (state === "idle" || state === "done") return startGame();
+  strike(state === "go");
+});
+</script>
+</body>
+</html>

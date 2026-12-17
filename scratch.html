@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karate | Aastha Samarwal</title>
+    <!-- My own stylesheet, written from scratch -->
+    <link rel="stylesheet" href="scratch.css">
+</head>
+<body>
+
+    <!-- Div 1: navigation bar -->
+    <div id="navbar">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="Education.html">Education</a>
+        <a href="resume.html">Resume</a>
+        <a href="contact.html">Contact</a>
+        <a href="app.html">Web App: Dojo Reflex Challenge</a>
+    </div>
+
+    <!-- Div 2: header -->
+    <div id="header">
+        <h1 id="top">The Way of the Empty Hand</h1>
+        <p>Why I love karate, and what it has taught me.</p>
+        <!-- On-page anchors -->
+        <p>
+            Jump to:
+            <a href="#training">My training</a> |
+            <a href="#video">Watch a world-class kata</a> |
+            <a href="#data">Data</a>
+        </p>
+    </div>
+
+    <!-- Div 3: main content -->
+    <div id="content">
+
+        <div class="card">
+            <div class="row">
+                <img src="karate-belt.svg" alt="Illustration of a black karate belt tied in a knot">
+                <div>
+                    <h2>What karate means to me</h2>
+                    <p>Karate means "empty hand" in Japanese. I practice karate at an international level, and it has taught me discipline, focus and respect, the same things I bring to my studies at BYU and to my work.</p>
+                    <p>Every class starts and ends with a bow. It's a small reminder that you are there to learn, not to show off.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="training">
+            <h2>How a karate class is built</h2>
+            <!-- Ordered list with unordered lists nested inside -->
+            <ol>
+                <li>Warm-up
+                    <ul>
+                        <li>Jogging and jumping jacks</li>
+                        <li>Stretching for high kicks</li>
+                    </ul>
+                </li>
+                <li>Kihon (basics)
+                    <ul>
+                        <li>Punches (tsuki)</li>
+                        <li>Blocks (uke)</li>
+                        <li>Kicks (geri)</li>
+                    </ul>
+                </li>
+                <li>Kata (forms)
+                    <ul>
+                        <li>A set pattern of moves against imaginary opponents</li>
+                        <li>Judged on power, speed, balance and focus</li>
+                    </ul>
+                </li>
+                <li>Kumite (sparring)
+                    <ul>
+                        <li>Controlled fighting with a partner</li>
+                        <li>Points for clean, controlled techniques</li>
+                    </ul>
+                </li>
+                <li>Bow out and reflect</li>
+            </ol>
+        </div>
+
+        <div class="card" id="video">
+            <h2>Watch a world-class kata</h2>
+            <p>Japan's Rika Usami performing the kata "Chatanyara Kushanku" to win the 2012 World Karate Championships in Paris. This is the performance that made me fall in love with kata all over again.</p>
+            <div class="video-box">
+                <iframe src="https://www.youtube.com/embed/iiiznDpoapQ" title="Rika Usami kata, 2012 World Karate Championships" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div class="card" id="data">
+            <h2>Data: an interactive Tableau graph</h2>
+            <p>Click, hover and filter. This is a live Tableau Public visualization, not a picture.</p>
+            <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+            <tableau-viz class="tableau-box" src="https://public.tableau.com/views/RegionalSampleWorkbook/Storms" toolbar="bottom" hide-tabs></tableau-viz>
+        </div>
+
+        <div class="card">
+            <h2>Try my web app</h2>
+            <p>Karate is all about reaction speed. Test yours in my <a href="app.html">Dojo Reflex Challenge</a> and find out which belt you'd earn.</p>
+            <p><a href="#top">Back to top</a></p>
+        </div>
+
+    </div>
+
+    <!-- Div 4: footer -->
+    <div id="footer">
+        <p>&copy; 2026 Aastha Samarwal &middot; <a href="index.html">Back to my professional site</a></p>
+    </div>
+
+</body>
+</html>
